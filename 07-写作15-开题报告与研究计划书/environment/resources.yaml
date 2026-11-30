@@ -4,7 +4,7 @@ resources:
   - path: scripts/selfcheck.py
   - path: examples/
 outputs:
-  required: ["proposal_report.md", "timeline.csv", "risk_register.csv", "result.json"]
+  required: ["proposal_report.md", "timeline.csv", "risk_register.csv", "revision_log.md", "result.json"]
 limits:
   max_files: 50
   max_file_kb: 500

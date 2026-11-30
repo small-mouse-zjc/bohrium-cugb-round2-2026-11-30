@@ -5,6 +5,7 @@
     "mindmap.json",
     "mindmap.png",
     "node_evidence.csv",
+    "revision_log.md",
     "result.json"
   ]
 }

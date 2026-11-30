@@ -3,6 +3,7 @@
   "artifacts": [
     "figures.json",
     "chart_data.csv",
+    "table_data.csv",
     "evidence.json",
     "reading_report.md",
     "result.json"

@@ -5,7 +5,7 @@
 ## 调用
 
 1. 读 `/input/case.json` 与 `/input/task.md`，确认 `output_contract`。
-2. 按 `SKILL.md` 第 5 节 5 个步骤执行，产物写入 `/app/output/`。
+2. 按 `SKILL.md` 第 5 节 6 个步骤执行，产物写入 `/app/output/`。
 3. 运行 `python scripts/selfcheck.py --out /app/output` 核对完整性。
 4. 写 `result.json`，`status` 与 `uncertainties` 如实填写。
 
@@ -13,6 +13,7 @@
 
 - `figures.json`：`figure_id,type,panels,axes[],series[],annotations[],confidence`
 - `chart_data.csv`：`figure_id,panel,series,x,y,unit,err,read_method`
-- `evidence.json`：`figure_id,panel,bbox` 或 `axis_tick_range`
-- `reading_report.md`：每图读数说明与低置信条目原因
+- `table_data.csv`：`table_id,page,row,col,value,unit,source_cell`
+- `evidence.json`：`figure_id,panel,bbox` 或 `axis_tick_range`；`table_id,cell`
+- `reading_report.md`：每图读数说明、原表转录说明、低置信条目与缺口清单
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`

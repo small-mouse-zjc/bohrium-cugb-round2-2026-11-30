@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-REQUIRED = ["doc.json", "blocks.jsonl", "parse_report.md", "result.json"]
+REQUIRED = ["doc.json", "blocks.jsonl", "parse_report.md", "revision_log.md", "result.json"]
 PLACEHOLDER = ["TODO", "待补充", "同上", "placeholder", "lorem ipsum"]
 
 

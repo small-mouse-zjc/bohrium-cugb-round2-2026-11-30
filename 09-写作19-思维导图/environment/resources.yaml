@@ -4,7 +4,7 @@ resources:
   - path: scripts/selfcheck.py
   - path: examples/
 outputs:
-  required: ["mindmap.mmd", "mindmap.json", "mindmap.png", "node_evidence.csv", "result.json"]
+  required: ["mindmap.mmd", "mindmap.json", "mindmap.png", "node_evidence.csv", "revision_log.md", "result.json"]
 limits:
   max_files: 50
   max_file_kb: 500

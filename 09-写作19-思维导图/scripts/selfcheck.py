@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-REQUIRED = ["mindmap.mmd", "mindmap.json", "mindmap.png", "node_evidence.csv", "result.json"]
+REQUIRED = ["mindmap.mmd", "mindmap.json", "mindmap.png", "node_evidence.csv", "revision_log.md", "result.json"]
 PLACEHOLDER = ["TODO", "待补充", "同上", "placeholder", "lorem ipsum"]
 
 

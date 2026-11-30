@@ -14,4 +14,5 @@
 - `proposal_report.md`：背景/综述/问题/目标/内容/方法/可行性/进度/预期成果
 - `timeline.csv`：`milestone,start,end,deliverable,dependency,risk_id`
 - `risk_register.csv`：`risk_id,description,probability,impact,mitigation,trigger`
+- `revision_log.md`：`item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`

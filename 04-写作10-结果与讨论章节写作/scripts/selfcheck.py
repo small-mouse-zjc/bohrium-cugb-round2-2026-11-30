@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-REQUIRED = ["results.md", "discussion.md", "numbers_check.csv", "claim_ledger.md", "result.json"]
+REQUIRED = ["results.md", "discussion.md", "numbers_check.csv", "claim_ledger.md", "revision_log.md", "result.json"]
 PLACEHOLDER = ["TODO", "待补充", "同上", "placeholder", "lorem ipsum"]
 
 

@@ -32,9 +32,12 @@ description: 按断言—证据—强度三列写作，每句论断挂文献定�
 | `draft.md` | 正文，论断句尾挂 `[E012]` |
 | `evidence_matrix.csv` | `evidence_id,claim,paper,locator,quote,strength,claim_type` |
 | `gaps.md` | 无支撑论点与弱证据清单 |
+| `revision_log.md` | `item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项 |
 | `result.json` | `case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties` |
 
 ## 5. 步骤
+
+0. **先落骨架**：读材料前先写 `/app/output/result.json`（`case_id`、`output_contract` 全部键置 `null`、`status: "partial"`、`artifacts: []`、`uncertainties: []`），此后每完成一件产物即更新 `artifacts` 与对应键。
 
 1. **建证据库**：通读文献，抽取可引用事实句，`quote` 逐字摘录原文（≤100 字），`locator` 精确到页/段/图表。
 2. **列论点清单**：按 `task.md` 拆 5–12 个论点，标 `claim_type`（事实/机制/对比/推测）。
@@ -42,7 +45,7 @@ description: 按断言—证据—强度三列写作，每句论断挂文献定�
 4. **标强度**：`strength` 取 strong（直接实验）/medium（间接或跨领域）/weak（单篇或综述转述）；weak 在正文加限定词。
 5. **验收**：随机抽 10 句回查 `quote` 是否确在原文；写 `result.json`。
 
-完成后运行 `python scripts/selfcheck.py --out /app/output`；退出码 2 时按输出补齐。环境无 python 时按第 6 节人工逐项核对。
+完成后运行 `python /skills/weekly-skill/scripts/selfcheck.py --out /app/output`；该路径不存在时改用 `python scripts/selfcheck.py --out /app/output`；两者均不可用时按第 6 节人工逐项核对。退出码 2 时按输出补齐。
 
 ## 6. 验收
 
@@ -68,4 +71,8 @@ description: 按断言—证据—强度三列写作，每句论断挂文献定�
 - `cannot_determine`：材料本身不可用（无文字层、无图、乱码、缺 `case.json` 指定字段）
 - `rejected`：`output_contract` 无法满足
 
-预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。
+硬性边界：
+
+- `/app/output/result.json` 任何情况下都必须存在，含 `case_id`、`output_contract` 全部键、`status`、`artifacts`、`uncertainties`。某项产物缺失时对应键置 `null` 并在 `uncertainties` 写明原因，不得留空文件、不得事后才创建。
+- 产物为 `.docx` / `.pptx` / `.drawio` / `.mmd` 等可编辑格式时，须同时输出同名 `.png` 或 `.pdf` 实际渲染预览；无法渲染时写入 `uncertainties` 并将 `status` 降为 `partial`。
+- 预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。

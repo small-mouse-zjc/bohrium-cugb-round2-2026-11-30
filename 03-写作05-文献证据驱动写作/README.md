@@ -14,4 +14,5 @@
 - `draft.md`：正文，论断句尾挂 `[E012]`
 - `evidence_matrix.csv`：`evidence_id,claim,paper,locator,quote,strength,claim_type`
 - `gaps.md`：无支撑论点与弱证据清单
+- `revision_log.md`：`item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`

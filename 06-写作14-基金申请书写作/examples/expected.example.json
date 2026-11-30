@@ -2,8 +2,10 @@
   "status": "success",
   "artifacts": [
     "proposal.md",
+    "elements_map.csv",
     "objectives.csv",
     "innovation_check.md",
+    "revision_log.md",
     "result.json"
   ]
 }

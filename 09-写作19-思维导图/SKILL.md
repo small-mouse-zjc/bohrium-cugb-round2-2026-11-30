@@ -31,11 +31,14 @@ description: 将科研材料组织为可编辑思维导图：先定根与层级�
 |---|---|
 | `mindmap.mmd` | Mermaid mindmap 源 |
 | `mindmap.json` | `id,parent,label,level,evidence_locator,node_type` |
-| `mindmap.png` | 实际渲染的预览图 |
+| `mindmap.png` | 实际渲染的预览图；不可渲染时同时给 `mindmap.svg` |
 | `node_evidence.csv` | `node_id,label,source_locator,quote` |
+| `revision_log.md` | `item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项 |
 | `result.json` | `case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties` |
 
 ## 5. 步骤
+
+0. **先落骨架**：读材料前先写 `/app/output/result.json`（`case_id`、`output_contract` 全部键置 `null`、`status: "partial"`、`artifacts: []`、`uncertainties: []`），此后每完成一件产物即更新 `artifacts` 与对应键。
 
 1. **定根与一级**：根节点为研究对象加任务；一级节点 3–6 个，覆盖材料主体。
 2. **建层级**：每节点下 2–5 个子节点，同级粒度一致，避免交叉分类。
@@ -43,7 +46,7 @@ description: 将科研材料组织为可编辑思维导图：先定根与层级�
 4. **渲染预览**：渲染 `mindmap.png`；渲染失败改用 SVG 并在 `uncertainties` 说明。
 5. **验收**：核对节点数、最大深度、证据覆盖率，确认预览与 JSON 标签一致。
 
-完成后运行 `python scripts/selfcheck.py --out /app/output`；退出码 2 时按输出补齐。环境无 python 时按第 6 节人工逐项核对。
+完成后运行 `python /skills/weekly-skill/scripts/selfcheck.py --out /app/output`；该路径不存在时改用 `python scripts/selfcheck.py --out /app/output`；两者均不可用时按第 6 节人工逐项核对。退出码 2 时按输出补齐。
 
 ## 6. 验收
 
@@ -69,4 +72,8 @@ description: 将科研材料组织为可编辑思维导图：先定根与层级�
 - `cannot_determine`：材料本身不可用（无文字层、无图、乱码、缺 `case.json` 指定字段）
 - `rejected`：`output_contract` 无法满足
 
-预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。
+硬性边界：
+
+- `/app/output/result.json` 任何情况下都必须存在，含 `case_id`、`output_contract` 全部键、`status`、`artifacts`、`uncertainties`。某项产物缺失时对应键置 `null` 并在 `uncertainties` 写明原因，不得留空文件、不得事后才创建。
+- 产物为 `.docx` / `.pptx` / `.drawio` / `.mmd` 等可编辑格式时，须同时输出同名 `.png` 或 `.pdf` 实际渲染预览；无法渲染时写入 `uncertainties` 并将 `status` 降为 `partial`。
+- 预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。

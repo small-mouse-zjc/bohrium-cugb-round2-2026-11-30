@@ -15,4 +15,5 @@
 - `source_map.csv`：`para_id,target_section,claim,source_type,source_locator,verbatim`
 - `figures_table.csv`：`id,type,caption,data_source,referred_in_para`
 - `open_questions.md`：材料缺口、冲突数值、待确认表述
+- `revision_log.md`：`item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`

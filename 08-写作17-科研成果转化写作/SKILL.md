@@ -32,9 +32,12 @@ description: 将论文成果改写为面向产业的转化材料：技术要点�
 | `translation_brief.md` | 价值主张/技术要点/场景/成熟度/IP/合作方式 |
 | `claim_evidence.csv` | `claim_id,public_claim,paper_sentence,locator,confidence,extrapolation` |
 | `boundaries.md` | 实验条件、样本范围与未验证部分 |
+| `revision_log.md` | `item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项 |
 | `result.json` | `case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties` |
 
 ## 5. 步骤
+
+0. **先落骨架**：读材料前先写 `/app/output/result.json`（`case_id`、`output_contract` 全部键置 `null`、`status: "partial"`、`artifacts: []`、`uncertainties: []`），此后每完成一件产物即更新 `artifacts` 与对应键。
 
 1. **抽技术内核**：抽取 3–5 条技术要点，每条标注材料、尺度与适用条件。
 2. **写价值主张**：句式：为〔谁〕在〔场景〕解决〔什么〕，当前受限于〔怎样〕。
@@ -42,7 +45,7 @@ description: 将论文成果改写为面向产业的转化材料：技术要点�
 4. **标成熟度**：按 TRL 1–9 定级并写明依据（实验室/中试/现场）。
 5. **划边界**：论文标注的验证条件全部转为边界条目。
 
-完成后运行 `python scripts/selfcheck.py --out /app/output`；退出码 2 时按输出补齐。环境无 python 时按第 6 节人工逐项核对。
+完成后运行 `python /skills/weekly-skill/scripts/selfcheck.py --out /app/output`；该路径不存在时改用 `python scripts/selfcheck.py --out /app/output`；两者均不可用时按第 6 节人工逐项核对。退出码 2 时按输出补齐。
 
 ## 6. 验收
 
@@ -68,4 +71,8 @@ description: 将论文成果改写为面向产业的转化材料：技术要点�
 - `cannot_determine`：材料本身不可用（无文字层、无图、乱码、缺 `case.json` 指定字段）
 - `rejected`：`output_contract` 无法满足
 
-预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。
+硬性边界：
+
+- `/app/output/result.json` 任何情况下都必须存在，含 `case_id`、`output_contract` 全部键、`status`、`artifacts`、`uncertainties`。某项产物缺失时对应键置 `null` 并在 `uncertainties` 写明原因，不得留空文件、不得事后才创建。
+- 产物为 `.docx` / `.pptx` / `.drawio` / `.mmd` 等可编辑格式时，须同时输出同名 `.png` 或 `.pdf` 实际渲染预览；无法渲染时写入 `uncertainties` 并将 `status` 降为 `partial`。
+- 预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。

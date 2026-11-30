@@ -15,4 +15,5 @@
 - `discussion.md`：Discussion 节，含机制、文献对比、局限
 - `numbers_check.csv`：`value,unit,claim_sentence,source_table,source_cell`
 - `claim_ledger.md`：解释句与数据/文献绑定关系
+- `revision_log.md`：`item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`

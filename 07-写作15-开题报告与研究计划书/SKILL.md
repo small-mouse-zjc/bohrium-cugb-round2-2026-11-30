@@ -32,9 +32,12 @@ description: 撰写开题报告：选题背景、文献综述矩阵、研究问�
 | `proposal_report.md` | 背景/综述/问题/目标/内容/方法/可行性/进度/预期成果 |
 | `timeline.csv` | `milestone,start,end,deliverable,dependency,risk_id` |
 | `risk_register.csv` | `risk_id,description,probability,impact,mitigation,trigger` |
+| `revision_log.md` | `item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项 |
 | `result.json` | `case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties` |
 
 ## 5. 步骤
+
+0. **先落骨架**：读材料前先写 `/app/output/result.json`（`case_id`、`output_contract` 全部键置 `null`、`status: "partial"`、`artifacts: []`、`uncertainties: []`），此后每完成一件产物即更新 `artifacts` 与对应键。
 
 1. **建综述矩阵**：文献按「对象/方法/结论/局限」四列写 `/app/work/lit_matrix.csv`，综述段落仅从矩阵取用。
 2. **收敛研究问题**：从局限列收敛 1 个主问题与 2 个支撑问题。
@@ -42,7 +45,7 @@ description: 撰写开题报告：选题背景、文献综述矩阵、研究问�
 4. **排进度与风险**：按 `task.md` 周期排里程碑，每行对应可交付物；每个风险给触发条件与预案。
 5. **验收**：核对时间轴总长、依赖无环、风险 id 双向引用一致。
 
-完成后运行 `python scripts/selfcheck.py --out /app/output`；退出码 2 时按输出补齐。环境无 python 时按第 6 节人工逐项核对。
+完成后运行 `python /skills/weekly-skill/scripts/selfcheck.py --out /app/output`；该路径不存在时改用 `python scripts/selfcheck.py --out /app/output`；两者均不可用时按第 6 节人工逐项核对。退出码 2 时按输出补齐。
 
 ## 6. 验收
 
@@ -68,4 +71,8 @@ description: 撰写开题报告：选题背景、文献综述矩阵、研究问�
 - `cannot_determine`：材料本身不可用（无文字层、无图、乱码、缺 `case.json` 指定字段）
 - `rejected`：`output_contract` 无法满足
 
-预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。
+硬性边界：
+
+- `/app/output/result.json` 任何情况下都必须存在，含 `case_id`、`output_contract` 全部键、`status`、`artifacts`、`uncertainties`。某项产物缺失时对应键置 `null` 并在 `uncertainties` 写明原因，不得留空文件、不得事后才创建。
+- 产物为 `.docx` / `.pptx` / `.drawio` / `.mmd` 等可编辑格式时，须同时输出同名 `.png` 或 `.pdf` 实际渲染预览；无法渲染时写入 `uncertainties` 并将 `status` 降为 `partial`。
+- 预算 64 次请求 / 900 秒 / 单响 16384 tokens。每完成一件产物立即写盘。剩余请求少于 8 次时停止扩写，进入验收并写 `result.json`。

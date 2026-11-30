@@ -12,6 +12,7 @@
 ## 产物
 
 - `doc.json`：`meta/sections[]/blocks[]/tables[]/figures[]/equations[]/refs[]`
-- `blocks.jsonl`：`block_id,type,page,bbox,order,text`
+- `blocks.jsonl`：`block_id,type,page,bbox,order,text,ocr`
 - `parse_report.md`：页数、字符统计、双栏处理、失败页与原因
+- `revision_log.md`：`item,target_section,change,reason,human_confirm`：逐条改动与待人工确认项
 - `result.json`：`case_id` + `output_contract` 全字段 + `status` + `artifacts` + `uncertainties`
