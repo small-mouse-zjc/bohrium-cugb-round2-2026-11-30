@@ -1,0 +1,9 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "proposal_report.md": "",
+    "timeline.csv": "",
+    "risk_register.csv": "",
+    "result.json": ""
+  }
+}

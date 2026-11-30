@@ -1,0 +1,10 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "bilingual.json": "",
+    "bilingual.md": "",
+    "glossary.csv": "",
+    "qc.json": "",
+    "result.json": ""
+  }
+}

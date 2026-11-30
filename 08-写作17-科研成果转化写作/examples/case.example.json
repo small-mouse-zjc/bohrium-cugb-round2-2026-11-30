@@ -1,0 +1,9 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "translation_brief.md": "",
+    "claim_evidence.csv": "",
+    "boundaries.md": "",
+    "result.json": ""
+  }
+}

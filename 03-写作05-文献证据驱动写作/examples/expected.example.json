@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "artifacts": [
+    "draft.md",
+    "evidence_matrix.csv",
+    "gaps.md",
+    "result.json"
+  ]
+}

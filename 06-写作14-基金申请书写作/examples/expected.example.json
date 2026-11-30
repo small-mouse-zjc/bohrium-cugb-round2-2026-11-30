@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "artifacts": [
+    "proposal.md",
+    "objectives.csv",
+    "innovation_check.md",
+    "result.json"
+  ]
+}

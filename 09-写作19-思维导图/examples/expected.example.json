@@ -1,0 +1,10 @@
+{
+  "status": "success",
+  "artifacts": [
+    "mindmap.mmd",
+    "mindmap.json",
+    "mindmap.png",
+    "node_evidence.csv",
+    "result.json"
+  ]
+}

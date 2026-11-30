@@ -1,0 +1,10 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "mindmap.mmd": "",
+    "mindmap.json": "",
+    "mindmap.png": "",
+    "node_evidence.csv": "",
+    "result.json": ""
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "manuscript.md": "",
+    "source_map.csv": "",
+    "figures_table.csv": "",
+    "open_questions.md": "",
+    "result.json": ""
+  }
+}

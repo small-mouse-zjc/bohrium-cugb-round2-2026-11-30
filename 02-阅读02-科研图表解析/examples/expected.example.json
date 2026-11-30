@@ -1,0 +1,10 @@
+{
+  "status": "success",
+  "artifacts": [
+    "figures.json",
+    "chart_data.csv",
+    "evidence.json",
+    "reading_report.md",
+    "result.json"
+  ]
+}

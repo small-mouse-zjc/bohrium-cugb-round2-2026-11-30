@@ -1,0 +1,9 @@
+{
+  "case_id": "EXAMPLE",
+  "output_contract": {
+    "draft.md": "",
+    "evidence_matrix.csv": "",
+    "gaps.md": "",
+    "result.json": ""
+  }
+}

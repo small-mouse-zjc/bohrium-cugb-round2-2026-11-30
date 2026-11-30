@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "artifacts": [
+    "doc.json",
+    "blocks.jsonl",
+    "parse_report.md",
+    "result.json"
+  ]
+}

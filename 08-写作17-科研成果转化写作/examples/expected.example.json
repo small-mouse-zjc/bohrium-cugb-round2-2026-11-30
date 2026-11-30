@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "artifacts": [
+    "translation_brief.md",
+    "claim_evidence.csv",
+    "boundaries.md",
+    "result.json"
+  ]
+}
