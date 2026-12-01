@@ -1,0 +1,14 @@
+{
+  "_note": "最小调用示例，非正式案例结果；正式案例由平台提供",
+  "case_id": "EXAMPLE-NOT-A-CASE",
+  "output_contract": {
+    "mindmap.mmd": "",
+    "mindmap.json": "",
+    "mindmap.png": "",
+    "mindmap.svg": "",
+    "node_evidence.csv": "",
+    "revision_log.md": "",
+    "material_index.csv": "",
+    "result.json": ""
+  }
+}

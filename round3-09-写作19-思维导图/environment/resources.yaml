@@ -1,0 +1,25 @@
+entry: SKILL.md
+resources:
+  - path: SKILL.md
+  - path: README.md
+  - path: scripts/run.py
+  - path: scripts/core.py
+  - path: scripts/render.py
+  - path: scripts/selfcheck.py
+  - path: references/
+  - path: examples/
+  - path: environment/
+
+python: '>=3.10'
+dependencies: []
+optional_tools:
+  - pdftotext
+  - tesseract
+  - any-svg-or-png-renderer
+
+outputs:
+  required: ["mindmap.mmd", "mindmap.json", "mindmap.png", "mindmap.svg", "node_evidence.csv", "revision_log.md", "material_index.csv", "result.json"]
+limits:
+  max_files: 50
+  max_file_kb: 500
+  max_total_kb: 2048
