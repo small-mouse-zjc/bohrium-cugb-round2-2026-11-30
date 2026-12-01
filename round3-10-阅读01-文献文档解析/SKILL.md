@@ -1,13 +1,13 @@
 ---
 name: paper-struct-parser
-description: 把文献拆成可定位的最小块与章节树：每块带类型、层级、locator，表格按行展开，解析报告给出覆盖率与缺口。
+description: 把文献拆成可定位、且按阅读顺序排列的块与章节树：双栏栏序还原、页眉页脚剔除、脚注/公式/参考文献分列，表格按单元格展开，每块带 locator 与 order。
 ---
 
 # 文献文档解析：PDF/DOCX → 可定位块流 + 文档树
 
 ## 0. 一句话
 
-把文献拆成可定位的最小块与章节树：每块带类型、层级、locator，表格按行展开，解析报告给出覆盖率与缺口。
+把文献拆成可定位、且**按阅读顺序**排列的块与章节树：每块带类型、层级、`locator`（原文位置）与 `order`（阅读顺序）；双栏页按「左栏整列 → 右栏整列」还原，页眉页脚页码分离留档，脚注/公式/参考文献单独成类，表格按单元格展开。
 
 ## 1. 什么时候用 / 不用
 
@@ -52,12 +52,28 @@ description: 把文献拆成可定位的最小块与章节树：每块带类型�
 python /skills/weekly-skill/scripts/run.py --input /input --out /app/output --work /app/work
 ```
 
-脚本只用标准库，完成：材料发现 → 多格式抽取（PDF/DOCX/XLSX/PPTX/CSV/JSON/图片元数据）→ 分块与 `locator` 编排 → 事实抽取 → 产物骨架 → `result.json` 回写。跑完先看一眼 stdout 的 `artifacts` 列表。
+脚本只用标准库，完成：材料发现 → 多格式抽取（PDF/DOCX/XLSX/PPTX/CSV/JSON/图片元数据）→ **版面还原**（栏序、页眉页脚、表格单元格）→ 分块与 `locator`/`order` 编排 → 事实抽取 → 产物骨架 → `result.json` 回写。跑完先看一眼 stdout 的 `artifacts` 列表。
+
+版面还原由 `scripts/layout.py` 负责，三条降级路径（`layout_mode` 会在报告里如实标注）：
+
+| 条件 | 模式 | 能做什么 |
+|---|---|---|
+| 有 `pymupdf` | `pymupdf-coords` | 坐标级栏检测（段起点聚类 + 中位数定界）、通栏元素分段、表格单元格切分、页眉页脚按「顶端/底端 + 跨页重复」双判据剔除 |
+| 无 `pymupdf` 但有 `-layout` 文本 | `layout-text` | 按行内 ≥3 空格空隙估计栏位，启发式重排（多栏复杂版面需人工复核，已在报告登记） |
+| 只有纯文本（标准库抽取） | `text_lines` | 不做栏序猜测，逐行输出并在 `result.json.uncertainties` 声明"无坐标，栏序未启用" |
 
 任一环节报错时按顺序退：`python scripts/run.py ...` → `python /app/work/run.py ...` → 手工按第 3.2 节清单产出（此时 `status` 记 `partial` 并说明引擎未跑通）。
 
 
-### 3.2 块的粒度就是质量
+### 3.2 版面层：先定顺序，再切块
+
+顺序错了，切得再细也是错的。三条规则（`layout.py` 已实现，手工核时照此判）：
+
+1. **通栏元素分段**：行内连续、且跨度超过内容区 45% 或跨过栏缝的行（标题、通栏图表、跨栏公式）视为通栏，插在它所在的纵向位置，把页面切成若干段；
+2. **段内按栏输出**：一段之内先输出左栏全部（自上而下），再输出右栏全部。绝不按视觉行"左一段右一段"交替拼；
+3. **页眉页脚分离**：同时满足"位于页面顶端 8% 或底端 8%"**且**"跨页重复（数字按 # 归一后仍相同）/ 纯页码"才判为页眉页脚，单独留档、不进正文；只在顶端出现过一次的行按普通正文处理，避免误删正文首行。
+
+### 3.3 块的粒度就是质量
 
 最小块 = 一个自然段 或 一个表格行 或 一行正文（PDF 无段落信息时）。判据：
 
@@ -66,19 +82,19 @@ python /skills/weekly-skill/scripts/run.py --input /input --out /app/output --wo
 - 图注：`图 1 …` / `Fig. 1 …` 单独成块，类型 `figure_caption`，不进正文段落流；
 - 标题：靠编号模式（`1`、`1.1`、`第X章`）与样式双重判定，层级取编号点数。
 
-### 3.3 一章一节点，不许平铺
+### 3.4 一章一节点，不许平铺
 
 `doc.json` 的 `sections` 必须是树：`section.title` + `paragraphs[]` + `locator`。找不到标题的文档，用“文首未分节”兜底，并在 `parse_report.md` 记一条。
 
-### 3.4 报告要能被反查
+### 3.5 报告要能被反查
 
 `parse_report.md` 必须给出：字符总数、块数、章节数、表格数、图注数，以及**每个文件的抽取器与状态**。评审会拿这些数字与 `blocks.jsonl` 的实际行数对比，对不上就是硬伤。
 
-### 3.5 无文字层的处置
+### 3.6 无文字层的处置
 
 扫描件读到 0 字符时：`status=no_text_layer`，报告里写明“需 OCR，本次未对图像内容作任何推断”，绝不凭图注猜正文。
 
-### 3.4 复核与重跑
+### 3.7 复核与重跑
 
 ```bash
 python /skills/weekly-skill/scripts/run.py --input /input --out /app/output --work /app/work   # 重跑，刷新核对指标
@@ -97,7 +113,9 @@ python /skills/weekly-skill/scripts/selfcheck.py --out /app/output              
 | `parse_report.md` | 总览、逐文件、块类型分布、章节骨架、缺口、复核路径 |
 | `revision_log.md` | 改动与待确认 |
 | `material_index.csv` | 材料抽取状态 |
-| `result.json` | 契约键 + 状态 + 产物 + checks |
+| `equations.csv` | 公式编号对照：`number`、`text`（原文）、`locator`、`order`、`greek`（出现的希腊字母） |
+| `references.csv` | 参考文献条目：`index`、`text`、`locator` |
+| `result.json` | 契约键 + 状态 + 产物 + checks（含 `two_column_pages`、`running_headers_removed`、`equations`、`references`、`order_is_monotonic`） |
 
 所有产物写进 `/app/output`，文件名与 `output_contract` 保持一致；契约要求但本表未列的文件，按同名同义补出。
 
@@ -119,9 +137,12 @@ python /skills/weekly-skill/scripts/selfcheck.py --out /app/output              
 | 指标 | 门槛 | 算法 |
 |---|---|---|
 | 块可定位 | = 1.00 | `blocks.jsonl` 每行都有 `locator` 且能回到原文 |
+| 顺序单调 | = 1.00 | `order` 严格递增（重排后不留空洞、不重复）——`result.json.checks.order_is_monotonic` |
 | 结构成树 | ≥ 1 | 识别出的章节数（无标题文档允许为 0，但要在报告说明） |
 | 表行完整 | = 1.00 | 材料表格的非空行全部出现在 `blocks.jsonl` 的 `table_row` 块中 |
-| 数字自洽 | = 1.00 | 报告中的块数/章节数与 json/jsonl 实际统计一致 |
+| 数字自洽 | = 1.00 | 报告中的块数/章节数/公式数/参考数与 json、csv、jsonl 实际统计一致 |
+| 栏序可证 | 报告写明 | `parse_report.md` 第二节逐文件给出 `双栏页 / 页眉页脚剔除 / 脚注 / 公式 / 参考`；双栏页数 > 0 时必须能在 `blocks.jsonl` 里看到 `col` 分栏 |
+| 公式可对 | 有则全对 | `equations.csv` 每条都有 `number`（无编号写 `unnumbered`）与 `locator`，且 `text` 与原文逐字一致 |
 
 ## 6. 状态四值（只准用这四个）
 
@@ -140,7 +161,7 @@ python /skills/weekly-skill/scripts/selfcheck.py --out /app/output              
 1. **数字只能来自材料。** 材料没有的量值、样本量、误差、p 值、DOI、作者、年份，一个字都不许写；缺了就进 `uncertainties` 或 `not_provided`。
 2. **单位与精度照抄。** 不把 `mV` 写成 `V`，不把 `2.3 个百分点` 写成 `2.3%`，不二次舍入。
 3. **可编辑产物必须有真预览。** `.docx/.pptx/.xmmd/.svg` 另存同名 `.png` 或 `.pdf`；渲染不了就降级 `status` 并在 `uncertainties` 说明，不许用空白图充数。
-4. **`locator` 必须真能回原文。** 格式：`文件名#B段号`（段落）、`文件名#T表号R行C列`（表格单元格）、`文件名#p页/L行`（PDF 行）。编造的 locator 等同编造数据。
+4. **`locator` 必须真能回原文。** 格式：`文件名#B段号`（结构化段落）、`文件名#p页/T表号R行`（表格行）、`文件名#p页/L纵坐标`（PDF 行，`L` 后是原始版面纵坐标，单位 pt）。**`locator` 永远写原始位置，重排只改 `order`**——这样"重排"本身可被复核，而不是把原文位置弄丢。编造的 locator 等同编造数据。
 5. **不许交预制答案。** 本包里没有、也不许塞入任何“标准答案”或测试集；所有产物必须由本次材料推出。
 
 
@@ -159,6 +180,7 @@ python /skills/weekly-skill/scripts/selfcheck.py --out /app/output              
 ## 9. 资源与版本
 
 - 运行环境：Python 3.10+，仅标准库；可选外部工具（`pdftotext` / `tesseract` / 任何渲染器）探测到即用，探测不到自动降级。
-- 脚本入口：`scripts/run.py`（主流程）、`scripts/selfcheck.py`（验收）、`scripts/core.py` + `scripts/render.py`（底座）。
+- 脚本入口：`scripts/run.py`（主流程）、`scripts/layout.py`（版面层：栏序/页眉页脚/表格/公式/参考）、`scripts/selfcheck.py`（验收）、`scripts/core.py` + `scripts/render.py`（底座）。
+- 可选依赖：`pymupdf`（有则启用坐标级栏检测与表格切分；无则自动降级，不报错）。表格切分另需 `numpy`，缺省时只做行级输出并在报告登记缺口。
 - 参考：[`references/`](references/) 目录，给出判据、模板与反例；示例：[`examples/`](examples/)。
 - 维护：判据或产物字段变更时，同步改 `SKILL.md` 第 4/5 节与 `scripts/selfcheck.py` 的核对项，两者必须一致。

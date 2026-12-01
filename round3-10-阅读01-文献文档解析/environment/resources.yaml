@@ -3,6 +3,7 @@ resources:
   - path: SKILL.md
   - path: README.md
   - path: scripts/run.py
+  - path: scripts/layout.py
   - path: scripts/core.py
   - path: scripts/render.py
   - path: scripts/selfcheck.py
@@ -13,12 +14,15 @@ resources:
 python: '>=3.10'
 dependencies: []
 optional_tools:
+  - pymupdf
+  - numpy
   - pdftotext
   - tesseract
   - any-svg-or-png-renderer
 
 outputs:
   required: ["doc.json", "blocks.jsonl", "parse_report.md", "revision_log.md", "material_index.csv", "result.json"]
+  extra: ["equations.csv", "references.csv"]
 limits:
   max_files: 50
   max_file_kb: 500
